@@ -1,0 +1,17 @@
+# /etc/logrotate.d/lampapp
+# Logs do PHP da aplicacao. Os logs do Apache ja sao rotacionados pelo Debian.
+/var/log/php/lampapp-*.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 lampapp adm
+    su lampapp adm
+    sharedscripts
+    postrotate
+        # Faz o PHP-FPM reabrir os arquivos de log
+        for s in /run/php/php*-fpm.pid; do [ -f "$s" ] && kill -USR1 "$(cat "$s")"; done
+    endscript
+}

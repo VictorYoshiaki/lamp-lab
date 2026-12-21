@@ -1,0 +1,7 @@
+[Unit]
+Description=Health check da aplicacao lampapp
+After=apache2.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lampapp-healthcheck

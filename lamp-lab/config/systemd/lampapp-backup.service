@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup do banco lampapp (mariadb-dump)
+After=mariadb.service
+Requires=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lampapp-backup
+# Baixa prioridade de CPU e disco para nao atrapalhar o banco
+Nice=10
+IOSchedulingClass=idle

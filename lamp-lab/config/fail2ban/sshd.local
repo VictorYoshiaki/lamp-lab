@@ -1,0 +1,10 @@
+# /etc/fail2ban/jail.d/sshd.local
+# O Debian atual registra logins no journal do systemd, nao em /var/log/auth.log
+[sshd]
+enabled  = true
+backend  = systemd
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+# Nunca bloquear a propria rede do laboratorio por engano? Descomente:
+# ignoreip = 127.0.0.1/8 ::1 192.168.56.1

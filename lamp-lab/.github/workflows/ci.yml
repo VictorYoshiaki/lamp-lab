@@ -1,0 +1,20 @@
+# Roda a cada push e pull request: impede que script ou PHP quebrado chegue no main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck nos scripts
+        run: shellcheck scripts/*.sh scripts/lib/*.sh
+
+      - name: Sintaxe PHP
+        run: |
+          find app -name '*.php' -print0 | xargs -0 -n1 php -l

@@ -1,0 +1,18 @@
+# Segredos: NUNCA versionar
+*.secret
+app.ini
+.env
+*.key
+*.pem
+
+# Backups e dumps
+*.sql.gz
+backups-lab/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.bak.*

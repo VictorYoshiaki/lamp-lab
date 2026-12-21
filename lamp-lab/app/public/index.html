@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lamp-lab · página de teste</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --txt:#1d2433; --muted:#5b6475; --ok:#1a7f4b; --bad:#b42318; --line:#e3e6eb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); }
+    main { max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+    h2 { font-size:1.05rem; margin:0 0 12px; }
+    .status { font-weight:600; }
+    .status.ok { color:var(--ok); } .status.bad { color:var(--bad); }
+    dl { display:grid; grid-template-columns: max-content 1fr; gap:4px 16px; margin:12px 0 0; font-size:.92rem; }
+    dt { color:var(--muted); }
+    form { display:grid; gap:10px; }
+    input, textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+    button { font:inherit; padding:8px 14px; border:0; border-radius:6px; background:#1d4ed8; color:#fff; cursor:pointer; justify-self:start; }
+    ul { list-style:none; padding:0; margin:12px 0 0; }
+    li { border-top:1px solid var(--line); padding:10px 0; }
+    li small { color:var(--muted); }
+    code { background:#eef0f3; padding:1px 5px; border-radius:4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>lamp-lab está no ar</h1>
+  <p class="lead">Página de teste da pilha. Troque este arquivo pelo seu front-end em <code>app/public/</code> (veja docs/05).</p>
+
+  <section>
+    <h2>Saúde da pilha</h2>
+    <div id="health" class="status">verificando…</div>
+    <dl id="health-details"></dl>
+  </section>
+
+  <section>
+    <h2>Teste de escrita no banco</h2>
+    <form id="form">
+      <input name="nome" placeholder="Seu nome" maxlength="80" required>
+      <textarea name="mensagem" placeholder="Mensagem" maxlength="1000" rows="3" required></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+    <ul id="lista"></ul>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function health() {
+  const el = $('#health'), dl = $('#health-details');
+  try {
+    const r = await fetch('/api/health.php');
+    const j = await r.json();
+    const ok = j.status === 'ok';
+    el.textContent = ok ? 'Apache → PHP-FPM → MariaDB: tudo funcionando' : 'Banco indisponível (HTTP ' + r.status + ')';
+    el.className = 'status ' + (ok ? 'ok' : 'bad');
+    dl.innerHTML = Object.entries(j).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  } catch (e) {
+    el.textContent = 'API não respondeu: verifique Apache e PHP-FPM';
+    el.className = 'status bad';
+  }
+}
+
+async function listar() {
+  const r = await fetch('/api/mensagens.php');
+  if (!r.ok) return;
+  const j = await r.json();
+  $('#lista').innerHTML = j.data.map((m) =>
+    `<li><strong>${esc(m.nome)}</strong> <small>${esc(m.criado_em)}</small><br>${esc(m.mensagem)}</li>`).join('');
+}
+
+$('#form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const dados = Object.fromEntries(new FormData(ev.target));
+  const r = await fetch('/api/mensagens.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  if (r.status === 201) { ev.target.reset(); listar(); }
+  else { const j = await r.json(); alert(Object.values(j.errors || {message: j.message}).join('\n')); }
+});
+
+health();
+listar();
+</script>
+</body>
+</html>
